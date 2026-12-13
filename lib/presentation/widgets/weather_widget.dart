@@ -34,8 +34,10 @@ class _WeatherWidgetState extends State<WeatherWidget> {
     final isBn = langProvider.isBangla;
     final weather = _weatherService.getWeatherForDivision(_selectedKey);
 
+    final isWide = MediaQuery.of(context).size.width >= 750;
+
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(isWide ? 22 : 16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
@@ -62,16 +64,16 @@ class _WeatherWidgetState extends State<WeatherWidget> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.location_on, color: Colors.white70, size: 18),
-                  const SizedBox(width: 4),
+                  Icon(Icons.location_on, color: Colors.white70, size: isWide ? 22 : 18),
+                  const SizedBox(width: 6),
                   DropdownButton<String>(
                     value: _selectedKey,
                     dropdownColor: AppColors.primaryGreen,
                     underline: const SizedBox(),
                     icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
-                      fontSize: 16,
+                      fontSize: isWide ? 20 : 17,
                       fontWeight: FontWeight.bold,
                     ),
                     items: _divisions.map((d) {
@@ -91,7 +93,7 @@ class _WeatherWidgetState extends State<WeatherWidget> {
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: EdgeInsets.symmetric(horizontal: isWide ? 12 : 8, vertical: isWide ? 6 : 4),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(12),
@@ -100,15 +102,15 @@ class _WeatherWidgetState extends State<WeatherWidget> {
                   children: [
                     Text(
                       weather.icon,
-                      style: const TextStyle(fontSize: 18),
+                      style: TextStyle(fontSize: isWide ? 22 : 18),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       '${weather.tempCelsius}°C',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontSize: isWide ? 20 : 17,
                       ),
                     ),
                   ],
@@ -116,33 +118,33 @@ class _WeatherWidgetState extends State<WeatherWidget> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Row(
             children: [
-              _buildWeatherStat(Icons.water_drop, '${weather.humidityPercentage}%', langProvider.tr('humidity')),
+              _buildWeatherStat(Icons.water_drop, '${weather.humidityPercentage}%', langProvider.tr('humidity'), isWide),
               const SizedBox(width: 16),
-              _buildWeatherStat(Icons.grain, '${weather.rainProbability}%', langProvider.tr('rainProb')),
+              _buildWeatherStat(Icons.grain, '${weather.rainProbability}%', langProvider.tr('rainProb'), isWide),
               const SizedBox(width: 16),
-              _buildWeatherStat(Icons.cloud, isBn ? weather.conditionBn : weather.conditionEn, langProvider.tr('condition')),
+              _buildWeatherStat(Icons.cloud, isBn ? weather.conditionBn : weather.conditionEn, langProvider.tr('condition'), isWide),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: EdgeInsets.symmetric(horizontal: isWide ? 16 : 12, vertical: isWide ? 11 : 8),
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.15),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline, color: AppColors.gold, size: 18),
-                const SizedBox(width: 8),
+                Icon(Icons.info_outline, color: AppColors.gold, size: isWide ? 22 : 18),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     isBn ? weather.sprayAdviceBn : weather.sprayAdviceEn,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
-                      fontSize: 13,
+                      fontSize: isWide ? 16 : 13.5,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -155,28 +157,28 @@ class _WeatherWidgetState extends State<WeatherWidget> {
     );
   }
 
-  Widget _buildWeatherStat(IconData icon, String value, String label) {
+  Widget _buildWeatherStat(IconData icon, String value, String label, bool isWide) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: Colors.white70, size: 14),
-              const SizedBox(width: 4),
+              Icon(icon, color: Colors.white70, size: isWide ? 18 : 14),
+              const SizedBox(width: 5),
               Text(
                 label,
-                style: const TextStyle(color: Colors.white70, fontSize: 11),
+                style: TextStyle(color: Colors.white70, fontSize: isWide ? 14 : 11.5),
               ),
             ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 3),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
-              fontSize: 13,
+              fontSize: isWide ? 17 : 14,
             ),
             overflow: TextOverflow.ellipsis,
           ),

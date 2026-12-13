@@ -31,16 +31,17 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final subProvider = context.watch<SubscriptionProvider>();
     final langProvider = context.watch<LanguageProvider>();
+    final isWide = MediaQuery.of(context).size.width >= 750;
 
     return Scaffold(
       appBar: AppBar(
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🌾 ', style: TextStyle(fontSize: 20)),
+            Text('🌾 ', style: TextStyle(fontSize: isWide ? 24 : 20)),
             Text(
               langProvider.tr('appName'),
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: isWide ? 21 : 18),
             ),
           ],
         ),
@@ -66,8 +67,8 @@ class _HomeScreenState extends State<HomeScreen> {
       body: AppBackground(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
-            child: _buildBody(),
+            constraints: const BoxConstraints(maxWidth: 1160),
+            child: _buildBody(isWide),
           ),
         ),
       ),
@@ -107,8 +108,11 @@ class _HomeScreenState extends State<HomeScreen> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primaryGreen,
         foregroundColor: Colors.white,
-        icon: const Icon(Icons.camera_alt),
-        label: Text(langProvider.tr('fabScan'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        icon: Icon(Icons.camera_alt, size: isWide ? 24 : 20),
+        label: Text(
+          langProvider.tr('fabScan'),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: isWide ? 16 : 14),
+        ),
         onPressed: () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const ScanScreen()));
         },
@@ -116,20 +120,20 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(bool isWide) {
     final subProvider = context.watch<SubscriptionProvider>();
     final market = context.watch<MarketProvider>();
     final langProvider = context.watch<LanguageProvider>();
     final isBn = langProvider.isBangla;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: EdgeInsets.symmetric(horizontal: isWide ? 28 : 16, vertical: isWide ? 20 : 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Weather Widget with Division selector
           const WeatherWidget(),
-          const SizedBox(height: 14),
+          SizedBox(height: isWide ? 18 : 14),
 
           // bdapps Promotion Banner (If not premium)
           if (!subProvider.isPremium)
@@ -137,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PaywallScreen())),
               borderRadius: BorderRadius.circular(16),
               child: Container(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.all(isWide ? 18 : 13),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [Color(0xFFFFA000), Color(0xFFFF8F00)],
@@ -149,36 +153,44 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.workspace_premium, color: Colors.white, size: 24),
-                    const SizedBox(width: 10),
+                    Icon(Icons.workspace_premium, color: Colors.white, size: isWide ? 32 : 24),
+                    SizedBox(width: isWide ? 14 : 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             langProvider.tr('premiumBannerTitle'),
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: isWide ? 17.5 : 14,
+                            ),
                           ),
+                          const SizedBox(height: 2),
                           Text(
                             langProvider.tr('premiumBannerSub'),
-                            style: const TextStyle(color: Colors.white, fontSize: 11),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: isWide ? 14.5 : 12,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 14),
+                    Icon(Icons.arrow_forward_ios, color: Colors.white, size: isWide ? 18 : 14),
                   ],
                 ),
               ),
             ),
-          if (!subProvider.isPremium) const SizedBox(height: 14),
+          if (!subProvider.isPremium) SizedBox(height: isWide ? 18 : 14),
 
           // Quick Scan Hero Card with 3D Krishi AI Mascot
           InkWell(
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ScanScreen())),
             borderRadius: BorderRadius.circular(16),
             child: Container(
-              padding: const EdgeInsets.all(14),
+              padding: EdgeInsets.all(isWide ? 20 : 14),
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.94),
                 borderRadius: BorderRadius.circular(16),
@@ -190,8 +202,8 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Row(
                 children: [
                   Container(
-                    width: 54,
-                    height: 54,
+                    width: isWide ? 74 : 56,
+                    height: isWide ? 74 : 56,
                     decoration: BoxDecoration(
                       color: AppColors.lightGreenBg,
                       borderRadius: BorderRadius.circular(14),
@@ -205,62 +217,83 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  SizedBox(width: isWide ? 18 : 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Text(
-                              langProvider.tr('heroScanTitle'),
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.primaryGreen),
+                            Flexible(
+                              child: Text(
+                                langProvider.tr('heroScanTitle'),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: isWide ? 20 : 16,
+                                  color: AppColors.primaryGreen,
+                                ),
+                              ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                              padding: EdgeInsets.symmetric(horizontal: isWide ? 10 : 6, vertical: isWide ? 3 : 1),
                               decoration: BoxDecoration(
                                 color: AppColors.lightGreenBg,
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Text('AI Specialist', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: AppColors.primaryGreen)),
+                              child: Text(
+                                'AI Specialist',
+                                style: TextStyle(
+                                  fontSize: isWide ? 12 : 9.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primaryGreen,
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 4),
                         Text(
                           langProvider.tr('heroScanSub'),
-                          style: const TextStyle(fontSize: 11, color: AppColors.mediumText),
+                          style: TextStyle(
+                            fontSize: isWide ? 15 : 12,
+                            color: AppColors.mediumText,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.primaryGreen),
+                  Icon(Icons.arrow_forward_ios, size: isWide ? 18 : 14, color: AppColors.primaryGreen),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: isWide ? 22 : 16),
 
           // Quick Action Grid
           Text(
             langProvider.tr('mainServicesTitle'),
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.darkText),
+            style: TextStyle(
+              fontSize: isWide ? 20 : 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.darkText,
+            ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: isWide ? 12 : 8),
           GridView.count(
             crossAxisCount: 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 1.1,
+            mainAxisSpacing: isWide ? 14 : 10,
+            crossAxisSpacing: isWide ? 14 : 10,
+            childAspectRatio: isWide ? 1.85 : 1.05,
             children: [
               _buildFeatureTile(
                 icon: Icons.smart_toy,
                 title: langProvider.tr('serviceAiDoctor'),
                 color: const Color(0xFFE8F5E9),
                 iconColor: AppColors.primaryGreen,
+                isWide: isWide,
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiChatScreen())),
               ),
               _buildFeatureTile(
@@ -268,6 +301,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: langProvider.tr('serviceFertilizerCalc'),
                 color: const Color(0xFFFFF8E1),
                 iconColor: AppColors.gold,
+                isWide: isWide,
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FertilizerCalculatorScreen())),
               ),
               _buildFeatureTile(
@@ -275,6 +309,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: langProvider.tr('serviceMarketPrice'),
                 color: const Color(0xFFE1F5FE),
                 iconColor: AppColors.skyBlue,
+                isWide: isWide,
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MarketPricesScreen())),
               ),
               _buildFeatureTile(
@@ -282,6 +317,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: langProvider.tr('serviceCropLibrary'),
                 color: const Color(0xFFF3E5F5),
                 iconColor: Colors.purple,
+                isWide: isWide,
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CropLibraryScreen())),
               ),
               _buildFeatureTile(
@@ -289,6 +325,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: langProvider.tr('servicePrescriptions'),
                 color: const Color(0xFFE0F2F1),
                 iconColor: Colors.teal,
+                isWide: isWide,
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ScanHistoryScreen())),
               ),
               _buildFeatureTile(
@@ -296,11 +333,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: langProvider.tr('serviceBdappsPackages'),
                 color: const Color(0xFFFFEBEE),
                 iconColor: AppColors.coralRed,
+                isWide: isWide,
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PaywallScreen())),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: isWide ? 22 : 16),
 
           // Market Price Snapshot
           Row(
@@ -308,42 +346,58 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Text(
                 langProvider.tr('todaysMarketTitle'),
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.darkText),
+                style: TextStyle(
+                  fontSize: isWide ? 20 : 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkText,
+                ),
               ),
               TextButton(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MarketPricesScreen())),
                 child: Text(
                   langProvider.tr('viewAll'),
-                  style: const TextStyle(color: AppColors.primaryGreen, fontWeight: FontWeight.bold, fontSize: 12),
+                  style: TextStyle(
+                    color: AppColors.primaryGreen,
+                    fontWeight: FontWeight.bold,
+                    fontSize: isWide ? 15 : 13,
+                  ),
                 ),
               ),
             ],
           ),
           ...market.prices.take(3).map((p) => Card(
-            margin: const EdgeInsets.only(bottom: 8),
+            margin: EdgeInsets.only(bottom: isWide ? 10 : 8),
             color: Colors.white.withOpacity(0.94),
             child: ListTile(
-              dense: true,
-              leading: const Icon(Icons.shopping_bag_outlined, color: AppColors.primaryGreen, size: 20),
-              title: Text(isBn ? p.nameBn : p.nameEn, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              subtitle: Text(p.category, style: const TextStyle(fontSize: 10)),
+              dense: !isWide,
+              contentPadding: EdgeInsets.symmetric(horizontal: isWide ? 20 : 14, vertical: isWide ? 6 : 2),
+              leading: Icon(Icons.shopping_bag_outlined, color: AppColors.primaryGreen, size: isWide ? 28 : 22),
+              title: Text(
+                isBn ? p.nameBn : p.nameEn,
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: isWide ? 16.5 : 14),
+              ),
+              subtitle: Text(p.category, style: TextStyle(fontSize: isWide ? 13 : 11)),
               trailing: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
                     '৳${p.retailPrice.toInt()}${langProvider.tr('retailPerKg')}',
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryGreen, fontSize: 12),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primaryGreen,
+                      fontSize: isWide ? 15.5 : 13,
+                    ),
                   ),
                   Text(
                     '${langProvider.tr('wholesalePerMaund')}${p.wholesalePrice.toInt()}${langProvider.tr('perMaund')}',
-                    style: const TextStyle(fontSize: 10, color: AppColors.lightText),
+                    style: TextStyle(fontSize: isWide ? 12.5 : 10.5, color: AppColors.lightText),
                   ),
                 ],
               ),
             ),
           )),
-          const SizedBox(height: 40),
+          const SizedBox(height: 50),
         ],
       ),
     );
@@ -354,13 +408,14 @@ class _HomeScreenState extends State<HomeScreen> {
     required String title,
     required Color color,
     required Color iconColor,
+    required bool isWide,
     required VoidCallback onTap,
   }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.all(8),
+        padding: EdgeInsets.all(isWide ? 14 : 8),
         decoration: BoxDecoration(
           color: Colors.white.withOpacity(0.94),
           borderRadius: BorderRadius.circular(14),
@@ -373,20 +428,20 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.all(isWide ? 14 : 9),
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              child: Icon(icon, color: iconColor, size: 20),
+              child: Icon(icon, color: iconColor, size: isWide ? 32 : 22),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: isWide ? 10 : 6),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 11,
+              style: TextStyle(
+                fontSize: isWide ? 16 : 12.5,
                 fontWeight: FontWeight.bold,
                 color: AppColors.darkText,
               ),
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ],
