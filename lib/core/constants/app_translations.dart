@@ -32,6 +32,10 @@ class AppTranslations {
       'bn': 'বাজার দর',
       'en': 'Market',
     },
+    'navProfile': {
+      'bn': 'প্রোফাইল',
+      'en': 'Profile',
+    },
 
     // Floating Action Button
     'fabScan': {

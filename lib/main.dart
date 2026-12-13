@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
+import 'presentation/providers/auth_provider.dart';
 import 'presentation/providers/chat_provider.dart';
 import 'presentation/providers/diagnosis_provider.dart';
 import 'presentation/providers/language_provider.dart';
 import 'presentation/providers/market_provider.dart';
 import 'presentation/providers/subscription_provider.dart';
+import 'presentation/screens/auth/sign_in_screen.dart';
 import 'presentation/screens/home_screen.dart';
 
 void main() async {
@@ -20,6 +22,7 @@ class KrishiDoctorApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => LanguageProvider()),
         ChangeNotifierProvider(create: (_) => SubscriptionProvider()),
         ChangeNotifierProvider(create: (_) => DiagnosisProvider()),
@@ -30,7 +33,16 @@ class KrishiDoctorApp extends StatelessWidget {
         title: 'কৃষি ডাক্তার - Krishi Doctor',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        home: const HomeScreen(),
+        home: Consumer<AuthProvider>(
+          builder: (context, auth, _) {
+            if (!auth.isInitialized) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
+            return auth.isLoggedIn ? const HomeScreen() : const SignInScreen();
+          },
+        ),
       ),
     );
   }

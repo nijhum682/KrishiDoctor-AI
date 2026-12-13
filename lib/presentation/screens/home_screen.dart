@@ -16,6 +16,7 @@ import 'chat/ai_chat_screen.dart';
 import 'history/scan_history_screen.dart';
 import 'library/crop_library_screen.dart';
 import 'market/market_prices_screen.dart';
+import 'profile/profile_screen.dart';
 import 'scanner/scan_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -82,6 +83,8 @@ class _HomeScreenState extends State<HomeScreen> {
             Navigator.push(context, MaterialPageRoute(builder: (_) => const AiChatScreen()));
           } else if (idx == 3) {
             Navigator.push(context, MaterialPageRoute(builder: (_) => const MarketPricesScreen()));
+          } else if (idx == 4) {
+            Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfileScreen()));
           } else {
             setState(() => _currentIndex = idx);
           }
@@ -103,6 +106,11 @@ class _HomeScreenState extends State<HomeScreen> {
           NavigationDestination(
             icon: const Icon(Icons.storefront_outlined),
             label: langProvider.tr('navMarket'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: const Icon(Icons.person),
+            label: langProvider.tr('navProfile'),
           ),
         ],
       ),
