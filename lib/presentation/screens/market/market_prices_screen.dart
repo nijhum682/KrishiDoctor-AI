@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_translations.dart';
 import '../../../data/models/market_price_model.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/market_provider.dart';
@@ -112,7 +113,7 @@ class MarketPricesScreen extends StatelessWidget {
                       _buildTrendBadge(p.trend, p.changePercentage, isBn),
                     ],
                   ),
-                  Text('${isBn ? "ক্যাটাগরি" : "Category"}: ${p.category}', style: const TextStyle(fontSize: 10, color: AppColors.lightText)),
+                  Text('${isBn ? "ক্যাটাগরি" : "Category"}: ${AppTranslations.translateCategory(p.category, isBn)}', style: const TextStyle(fontSize: 10, color: AppColors.lightText)),
                   const SizedBox(height: 6),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,

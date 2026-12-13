@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_translations.dart';
 import '../providers/language_provider.dart';
 import '../providers/market_provider.dart';
 import '../providers/subscription_provider.dart';
@@ -242,7 +243,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                'AI Specialist',
+                                isBn ? 'এআই বিশেষজ্ঞ' : 'AI Specialist',
                                 style: TextStyle(
                                   fontSize: isWide ? 12 : 9.5,
                                   fontWeight: FontWeight.bold,
@@ -376,7 +377,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 isBn ? p.nameBn : p.nameEn,
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: isWide ? 16.5 : 14),
               ),
-              subtitle: Text(p.category, style: TextStyle(fontSize: isWide ? 13 : 11)),
+              subtitle: Text(
+                AppTranslations.translateCategory(p.category, isBn),
+                style: TextStyle(fontSize: isWide ? 13 : 11),
+              ),
               trailing: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,

@@ -138,7 +138,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    isBn ? 'কৃষি ডাক্তার এআই প্রিমিয়াম' : 'KrishiDoctor AI Premium',
+                    isBn ? 'কৃষি ডাক্তার প্রিমিয়াম' : 'Krishi Doctor Premium',
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,

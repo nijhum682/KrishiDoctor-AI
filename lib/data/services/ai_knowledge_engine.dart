@@ -142,7 +142,7 @@ class AiKnowledgeEngine {
       }
       if (q.contains('english') || q.contains('who are you') || q.contains('hello') || q.contains('hi ') || q == 'hi' || q == 'hey') {
         return 'Hello! Yes, I understand and reply in **English**, **Bangla (বাংলা)**, and **Banglish** depending on how you ask!\n\n'
-            'I am your **KrishiDoctor AI Specialist**, built to help you with:\n'
+            'I am your **Krishi Doctor Specialist**, built to help you with:\n'
             '🌾 **Crop Disease Identification & Medicine**: Rice, Potato, Jute, Tomato, Eggplant, Mustard, Mango, etc.\n'
             '🧪 **Fertilizer Calculations**: Exact kg of Urea, TSP, MoP, Gypsum, Zinc per Bigha/Acre.\n'
             '🌱 **Organic Farming & Pest Control**: Bio-pesticides, pheromone traps, and herbal solutions.\n'
@@ -235,7 +235,7 @@ class AiKnowledgeEngine {
             '• **Nirapotta**: Spray korar somoy oboshoy mask o gloves bebohar korun.';
       }
       if (q.contains('kemon') || q.contains('ke tumi') || q.contains('salam') || q.contains('assalamu') || q.contains('hello') || q.contains('hi ') || q == 'hi' || q.contains('banglish')) {
-        return 'Assalamu Alaikum! Ami bhalo achi, ami apnar **"KrishiDoctor AI"** (Krishi Bondhu) shohokari! 🌱\n\n'
+        return 'Assalamu Alaikum! Ami bhalo achi, ami apnar **"Krishi Doctor"** (Krishi Bondhu) shohokari! 🌱\n\n'
             'Apni **English**, **Bangla**, ba **Banglish** — jevabe khushi proshno korte paren, ami shei bhashatei uttor dibo:\n'
             '🌾 **Fosoler Rog o Oshudh**: Dhan, Alu, Tometo, Morich, Begun, Mango ittyadi.\n'
             '🧪 **Sarer Hishab**: 1 Bigha ba shotok jomite koto kg Urea, TSP, Potash lagbe.\n'
@@ -290,7 +290,7 @@ class AiKnowledgeEngine {
             '• জিপসাম: ১০-১২ কেজি, দস্তা: ১.৫ কেজি।';
       }
       if (q.contains('কেমন') || q.contains('কে তুমি') || q.contains('হাই') || q.contains('হ্যালো') || q.contains('সালাম')) {
-        return 'আসসালামু আলাইকুম! আমি আপনার **"কৃষি ডাক্তার এআই"** সহকারী।\n\n'
+        return 'আসসালামু আলাইকুম! আমি আপনার **"কৃষি ডাক্তার"** সহকারী।\n\n'
             'আমি আপনাকে বাংলা, English ও বাংলিশ ভাষায় যেকোনো ফসল, রোগবালাই, সার ও বালাইনাশক সম্পর্কে তথ্য দিতে পারি। আপনার কী জানতে চান?';
       }
     }

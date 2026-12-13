@@ -1,5 +1,5 @@
 class AppStringsBn {
-  static const String appName = 'কৃষি ডাক্তার এআই';
+  static const String appName = 'কৃষি ডাক্তার';
   static const String appTagline = 'আপনার ফসলের ডিজিটাল ডাক্তার ও স্মার্ট সহকারী';
   
   // Navigation

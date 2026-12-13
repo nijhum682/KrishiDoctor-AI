@@ -7,8 +7,8 @@ class AppTranslations {
   static const Map<String, Map<String, String>> _strings = {
     // General / App Info
     'appName': {
-      'bn': 'কৃষি ডাক্তার এআই',
-      'en': 'KrishiDoctor AI',
+      'bn': 'কৃষি ডাক্তার',
+      'en': 'Krishi Doctor',
     },
     'appTagline': {
       'bn': 'আপনার ফসলের ডিজিটাল ডাক্তার ও স্মার্ট সহকারী',
@@ -350,5 +350,19 @@ class AppTranslations {
       return _strings[key]![langCode] ?? _strings[key]!['bn'] ?? key;
     }
     return key;
+  }
+
+  static String translateCategory(String category, bool isBn) {
+    if (isBn) return category;
+    const map = {
+      'খাদ্যশস্য': 'Grains',
+      'সবজি': 'Vegetables',
+      'মসলা': 'Spices',
+      'অর্থকরী ফসল': 'Cash Crops',
+      'তেলবীজ': 'Oilseeds',
+      'ফল': 'Fruits',
+      'ডাল': 'Pulses',
+    };
+    return map[category] ?? category;
   }
 }

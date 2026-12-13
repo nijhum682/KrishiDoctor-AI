@@ -27,7 +27,7 @@ class KrishiDoctorApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => MarketProvider()),
       ],
       child: MaterialApp(
-        title: 'কৃষি ডাক্তার এআই - KrishiDoctor AI',
+        title: 'কৃষি ডাক্তার - Krishi Doctor',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         home: const HomeScreen(),

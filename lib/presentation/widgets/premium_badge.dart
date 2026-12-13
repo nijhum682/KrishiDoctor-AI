@@ -1,5 +1,7 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../providers/language_provider.dart';
 
 class PremiumBadge extends StatelessWidget {
   final bool isPremium;
@@ -15,6 +17,8 @@ class PremiumBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isBn = context.watch<LanguageProvider>().isBangla;
+
     if (isPremium) {
       return InkWell(
         onTap: onTap,
@@ -34,14 +38,14 @@ class PremiumBadge extends StatelessWidget {
               ),
             ],
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.workspace_premium, color: Colors.white, size: 16),
-              SizedBox(width: 4),
+              const Icon(Icons.workspace_premium, color: Colors.white, size: 16),
+              const SizedBox(width: 4),
               Text(
-                'bdapps প্রিমিয়াম',
-                style: TextStyle(
+                isBn ? 'bdapps প্রিমিয়াম' : 'bdapps Premium',
+                style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
@@ -69,7 +73,9 @@ class PremiumBadge extends StatelessWidget {
             const Icon(Icons.flash_on, color: AppColors.primaryLight, size: 16),
             const SizedBox(width: 4),
             Text(
-              'ফ্রি স্ক্যান বাকি: ${remainingFreeScans ?? 3}',
+              isBn
+                  ? 'ফ্রি স্ক্যান বাকি: ${remainingFreeScans ?? 3}'
+                  : 'Free Scans: ${remainingFreeScans ?? 3}',
               style: const TextStyle(
                 color: AppColors.primaryGreen,
                 fontWeight: FontWeight.w600,

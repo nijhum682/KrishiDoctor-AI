@@ -25,7 +25,7 @@ class ChatProvider with ChangeNotifier {
       ChatMessage(
         id: 'msg_welcome',
         sender: ChatSender.ai,
-        textBn: 'আসসালামু আলাইকুম! Hello! আমি আপনার "কৃষি ডাক্তার এআই" স্মার্ট সহকারী।\n'
+        textBn: 'আসসালামু আলাইকুম! Hello! আমি আপনার "কৃষি ডাক্তার" স্মার্ট সহকারী।\n'
             'আপনি যেকোনো ভাষায় (English, বাংলা, বাংলিশ) ফসল, রোগবালাই, সার ও বালাইনাশক সম্পর্কে প্রশ্ন করতে পারেন।',
         actionSuggestions: [
           'How to cultivate dragon fruit?',
