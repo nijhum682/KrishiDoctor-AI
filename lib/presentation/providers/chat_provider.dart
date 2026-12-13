@@ -50,7 +50,7 @@ class ChatProvider with ChangeNotifier {
     _isTyping = true;
     notifyListeners();
 
-    final isEnglish = AiKnowledgeEngine.isEnglishText(cleanText);
+    final detectedLang = AiKnowledgeEngine.detectLanguage(cleanText);
     final reply = await AiKnowledgeEngine.processQueryAsync(cleanText);
 
     final aiMsg = ChatMessage(
@@ -58,7 +58,7 @@ class ChatProvider with ChangeNotifier {
       sender: ChatSender.ai,
       textBn: reply,
       hasAudio: true,
-      actionSuggestions: _generateSuggestions(cleanText, isEnglish),
+      actionSuggestions: _generateSuggestions(cleanText, detectedLang),
     );
 
     _messages.add(aiMsg);
@@ -80,9 +80,9 @@ class ChatProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  List<String> _generateSuggestions(String query, bool isEnglish) {
+  List<String> _generateSuggestions(String query, QueryLanguage langType) {
     final lower = query.toLowerCase();
-    if (isEnglish) {
+    if (langType == QueryLanguage.english) {
       if (lower.contains('dragon')) {
         return ['Fertilizer for Dragon Fruit', 'Pruning Dragon Fruit cactus', 'Mushroom cultivation'];
       } else if (lower.contains('rice') || lower.contains('blast')) {
@@ -91,6 +91,17 @@ class ChatProvider with ChangeNotifier {
         return ['Potato Early Blight vs Late Blight', 'How to prevent Potato Scab', 'Fertilizer for Potato'];
       }
       return ['How to cultivate dragon fruit?', 'Fertilizer chart for 1 Bigha', 'Weather Spray Advisory', 'Organic pest control'];
+    }
+
+    if (langType == QueryLanguage.banglish) {
+      if (lower.contains('dragon')) {
+        return ['Dragon foler sar matra koto?', 'Strawberry chash kivabe korbo?', 'Mushroom chash poddhoti'];
+      } else if (lower.contains('dhan') || lower.contains('blast')) {
+        return ['Dhane majra pokar osudh ki?', '1 bighay dhaner sar koto lagbe?', 'Dhaner badami dag kivabe sarabo?'];
+      } else if (lower.contains('alu') || lower.contains('dhosa')) {
+        return ['Alur nabi dhosa rog kivabe thik korbo?', 'Alur folon baranor sar ki?', 'Ajke spray kora jabe ki?'];
+      }
+      return ['Dhaner blast rog kivabe sarabo?', '1 bighay sar er hishab koto?', 'Dragon fol chash poddhoti', 'Ajke spray kora jabe ki?'];
     }
 
     if (lower.contains('ড্রাগন') || lower.contains('dragon')) {

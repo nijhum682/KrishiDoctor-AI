@@ -8,29 +8,32 @@ import os
 PORT = int(os.environ.get("PORT", 5000))
 DIRECTORY = "build/web" if os.path.isdir("build/web") else "public"
 
-def lookup_live_knowledge(query, is_eng=True):
+def lookup_live_knowledge(query, lang_mode='en'):
     try:
-        lang = 'en' if is_eng else 'bn'
+        wiki_lang = 'bn' if lang_mode == 'bn' else 'en'
         # Clean search term
         search_term = query.replace('how to cultivate', '').replace('how to grow', '').replace('how to plant', '')
+        search_term = search_term.replace('kivabe chash korbo', '').replace('chash poddhoti', '').replace('kibhabe', '')
         search_term = search_term.replace('কিভাবে চাষ করবেন', '').replace('চাষ পদ্ধতি', '').replace('কীভাবে', '').strip()
         if not search_term:
             search_term = query.strip()
 
-        search_url = f"https://{lang}.wikipedia.org/w/api.php?action=opensearch&search={urllib.parse.quote(search_term)}&limit=1&namespace=0&format=json"
+        search_url = f"https://{wiki_lang}.wikipedia.org/w/api.php?action=opensearch&search={urllib.parse.quote(search_term)}&limit=1&namespace=0&format=json"
         req = urllib.request.Request(search_url, headers={'User-Agent': 'KrishiDoctorBot/1.0 (agri@krishidoctor.ai)'})
         with urllib.request.urlopen(req, timeout=3) as res:
             data = json.loads(res.read().decode('utf-8'))
             if len(data) > 1 and len(data[1]) > 0:
                 title = data[1][0]
-                summary_url = f"https://{lang}.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(title)}"
+                summary_url = f"https://{wiki_lang}.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(title)}"
                 req2 = urllib.request.Request(summary_url, headers={'User-Agent': 'KrishiDoctorBot/1.0'})
                 with urllib.request.urlopen(req2, timeout=3) as res2:
                     s_data = json.loads(res2.read().decode('utf-8'))
                     extract = s_data.get('extract')
                     if extract:
-                        if is_eng:
+                        if lang_mode == 'en':
                             return f"🌱 **Agricultural Insights for {title}**:\n\n{extract}\n\n💡 **Cultivation & Management Tips**:\n• **Soil**: Well-drained sandy-loam with organic compost.\n• **Sunlight**: Requires 6-8 hours of direct sunlight.\n• **Watering**: Regular moderate moisture without waterlogging.\n• **Pest Prevention**: Monitor leaves weekly and use organic neem extract spray."
+                        elif lang_mode == 'banglish':
+                            return f"🌱 **{title} niye Krishi Bondhu-r Totho o Poramorsho**:\n\n{extract}\n\n💡 **Chashabad o Porichorja Tips**:\n• **Mati**: Pani nishkashon jukto doash o joibo sar shomriddho uchu jomi bachhai korun.\n• **Roudro**: Dine 6-8 ghonta shorasori rod proyojon.\n• **Sech**: Porimito sech din, jomite jeno pani na jome.\n• **Poka Domon**: Niyomito khet poridorshon korun o proyojone neem tel spray korun."
                         else:
                             return f"🌱 **{title} সংক্রান্ত কৃষি পরামর্শ ও চাষাবাদ**:\n\n{extract}\n\n💡 **চাষাবাদ ও পরিচর্যা টিপস**:\n• **মাটি**: দোআঁশ ও পর্যাপ্ত জৈব সারযুক্ত উঁচু জমি নির্বাচন করুন।\n• **সূর্যালোক**: দিনে ৬-৮ ঘণ্টা সরাসরি রোদ প্রয়োজন।\n• **সেচ**: পরিমিত সেচ দিন, কোনো অবস্থাতেই জমিতে পানি জমতে দেওয়া যাবে না।\n• **বালাই দমন**: নিয়মিত খেত পরিদর্শন করুন ও প্রয়োজনে নিম তেলের স্প্রে ব্যবহার করুন।"
     except Exception as e:
@@ -77,8 +80,7 @@ class KrishiHandler(http.server.SimpleHTTPRequestHandler):
             query = params.get('q', [''])[0]
             lang = params.get('lang', ['en'])[0]
 
-            is_eng = (lang == 'en')
-            result = lookup_live_knowledge(query, is_eng)
+            result = lookup_live_knowledge(query, lang)
             
             self.send_response(200)
             self.send_header('Content-Type', 'application/json; charset=utf-8')
