@@ -50,8 +50,25 @@ class ChatProvider with ChangeNotifier {
     _isTyping = true;
     notifyListeners();
 
+    // Build recent conversation history for agentic context
+    final recentHistory = _messages
+        .where((m) => m.id != 'msg_welcome' && m.id != userMsg.id)
+        .toList();
+    final trimmedHistory = recentHistory.length > 6
+        ? recentHistory.sublist(recentHistory.length - 6)
+        : recentHistory;
+    final historyPayload = trimmedHistory
+        .map((m) => {
+              'role': m.sender == ChatSender.user ? 'user' : 'assistant',
+              'text': m.textBn,
+            })
+        .toList();
+
     final detectedLang = AiKnowledgeEngine.detectLanguage(cleanText);
-    final reply = await AiKnowledgeEngine.processQueryAsync(cleanText);
+    final reply = await AiKnowledgeEngine.processQueryAsync(
+      cleanText,
+      history: historyPayload,
+    );
 
     final aiMsg = ChatMessage(
       id: _uuid.v4(),

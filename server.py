@@ -8,6 +8,120 @@ import os
 PORT = int(os.environ.get("PORT", 5000))
 DIRECTORY = "build/web" if os.path.isdir("build/web") else "public"
 
+def build_system_prompt(lang_mode):
+    if lang_mode == 'bn':
+        lang_rule = (
+            "CRITICAL LANGUAGE RULE: The user wrote in Bangla script (বাংলা). "
+            "You MUST reply 100% in natural, clear Bangla script (বাংলা). "
+            "Do NOT reply in English or Banglish."
+        )
+    elif lang_mode == 'banglish':
+        lang_rule = (
+            "CRITICAL LANGUAGE RULE: The user wrote in Banglish (Bengali written in English/Latin letters, e.g. 'dhaner blast rog kivabe sarabo'). "
+            "You MUST reply 100% in natural, easy-to-read Banglish (Bengali words in English letters). "
+            "Do NOT use Bangla Unicode script and do NOT reply in pure English."
+        )
+    else:
+        lang_rule = (
+            "CRITICAL LANGUAGE RULE: The user wrote in English. "
+            "You MUST reply 100% in clear, natural English."
+        )
+
+    return (
+        "You are Krishi Bondhu, the expert Agentic Agricultural AI Assistant of the 'Krishi Doctor' app for Bangladeshi farmers. "
+        f"{lang_rule}\n\n"
+        "AGENTIC REASONING RULES:\n"
+        "1. Carefully understand the user's exact intent and question context (e.g., cultivation/planting guide vs. disease treatment vs. fertilizer dosage vs. market price vs. weather/spray timing vs. casual greeting).\n"
+        "2. Use conversation history to resolve follow-up questions (e.g., 'what fertilizer does it need?' refers to the crop discussed earlier).\n"
+        "3. Provide practical, accurate Bangladeshi agricultural advice (BARI/BRRI varieties, Bigha/Shotok/Acre units, safe chemical & organic dosages, local seasons like Rabi/Kharif).\n"
+        "4. Keep answers well-structured with concise bullet points and bold headings, around 4-8 bullet points."
+    )
+
+def call_gemini_api(query, lang_mode, history):
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    try:
+        contents = []
+        for msg in (history or [])[-6:]:
+            role = "user" if msg.get("role") == "user" else "model"
+            text = (msg.get("text") or "").strip()
+            if text:
+                contents.append({"role": role, "parts": [{"text": text}]})
+        contents.append({"role": "user", "parts": [{"text": query}]})
+
+        payload = {
+            "system_instruction": {"parts": [{"text": build_system_prompt(lang_mode)}]},
+            "contents": contents,
+            "generationConfig": {"temperature": 0.4, "maxOutputTokens": 700}
+        }
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode('utf-8'),
+            headers={'Content-Type': 'application/json'}
+        )
+        with urllib.request.urlopen(req, timeout=12) as res:
+            data = json.loads(res.read().decode('utf-8'))
+            candidates = data.get("candidates", [])
+            if candidates:
+                parts = candidates[0].get("content", {}).get("parts", [])
+                if parts and parts[0].get("text"):
+                    return parts[0]["text"].strip()
+    except Exception as e:
+        print("Gemini API error:", e)
+    return None
+
+def call_pollinations_llm(query, lang_mode, history):
+    try:
+        messages = [{"role": "system", "content": build_system_prompt(lang_mode)}]
+        for msg in (history or [])[-6:]:
+            role = "user" if msg.get("role") == "user" else "assistant"
+            text = (msg.get("text") or "").strip()
+            if text:
+                messages.append({"role": role, "content": text})
+        messages.append({"role": "user", "content": query})
+
+        payload = {
+            "model": "openai",
+            "messages": messages,
+            "temperature": 0.4,
+            "private": True
+        }
+        req = urllib.request.Request(
+            "https://text.pollinations.ai/openai",
+            data=json.dumps(payload).encode('utf-8'),
+            headers={
+                'Content-Type': 'application/json',
+                'User-Agent': 'KrishiDoctor/1.0'
+            }
+        )
+        with urllib.request.urlopen(req, timeout=14) as res:
+            raw = res.read().decode('utf-8').strip()
+            data = json.loads(raw)
+            choices = data.get("choices", [])
+            if choices:
+                content = choices[0].get("message", {}).get("content", "").strip()
+                if content:
+                    return content
+    except Exception as e:
+        print("Pollinations LLM error:", e)
+    return None
+
+def agentic_ai_reply(query, lang_mode='en', history=None):
+    # 1. Try Gemini if API key is configured
+    reply = call_gemini_api(query, lang_mode, history)
+    if reply:
+        return reply
+
+    # 2. Try free Agentic LLM endpoint (OpenAI-compatible)
+    reply = call_pollinations_llm(query, lang_mode, history)
+    if reply:
+        return reply
+
+    # 3. Fallback to Wikipedia live knowledge
+    return lookup_live_knowledge(query, lang_mode)
+
 def lookup_live_knowledge(query, lang_mode='en'):
     try:
         wiki_lang = 'bn' if lang_mode == 'bn' else 'en'
@@ -74,19 +188,14 @@ class KrishiHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_error(500, str(e))
             return
 
-        # Live AI Chat Endpoint
+        # Live AI Chat Endpoint (GET)
         if parsed.path == '/ai_chat':
             params = urllib.parse.parse_qs(parsed.query)
             query = params.get('q', [''])[0]
             lang = params.get('lang', ['en'])[0]
 
-            result = lookup_live_knowledge(query, lang)
-            
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.end_headers()
-            self.wfile.write(json.dumps({'success': bool(result), 'reply': result}).encode('utf-8'))
+            result = agentic_ai_reply(query, lang, [])
+            self._send_json(200, {'success': bool(result), 'reply': result})
             return
 
         return super().do_GET()
@@ -95,7 +204,20 @@ class KrishiHandler(http.server.SimpleHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         content_length = int(self.headers.get('Content-Length', 0))
         post_data = self.rfile.read(content_length).decode('utf-8') if content_length > 0 else ''
-        print(f"Incoming bdapps request [{parsed.path}]:", post_data)
+        print(f"Incoming request [{parsed.path}]:", post_data[:200])
+
+        # Agentic AI Chat Endpoint (POST with conversation history)
+        if parsed.path == '/ai_chat':
+            try:
+                data = json.loads(post_data) if post_data else {}
+                query = data.get('query', '').strip()
+                lang = data.get('lang', 'en')
+                history = data.get('history', [])
+                result = agentic_ai_reply(query, lang, history) if query else None
+                self._send_json(200, {'success': bool(result), 'reply': result})
+            except Exception as e:
+                self._send_json(500, {'success': False, 'error': str(e)})
+            return
 
         # bdapps OTP Request Endpoint
         if parsed.path == '/api/bdapps/request_otp':

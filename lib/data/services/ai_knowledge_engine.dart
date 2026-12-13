@@ -37,30 +37,44 @@ class AiKnowledgeEngine {
     return latin > bangla;
   }
 
-  static Future<String> processQueryAsync(String query) async {
+  static Future<String> processQueryAsync(
+    String query, {
+    List<Map<String, String>> history = const [],
+  }) async {
     final clean = query.trim().toLowerCase();
     final langType = detectLanguage(query);
+    final langParam = langType == QueryLanguage.bangla
+        ? 'bn'
+        : (langType == QueryLanguage.banglish ? 'banglish' : 'en');
 
-    // 1. Check local comprehensive high-speed knowledge base
+    // 1. Primary: Real Agentic AI Backend (LLM with conversation history & exact language)
+    try {
+      final res = await http
+          .post(
+            Uri.parse('/ai_chat'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'query': query.trim(),
+              'lang': langParam,
+              'history': history,
+            }),
+          )
+          .timeout(const Duration(seconds: 18));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(utf8.decode(res.bodyBytes));
+        if (data['success'] == true &&
+            data['reply'] != null &&
+            data['reply'].toString().trim().isNotEmpty) {
+          return data['reply'].toString().trim();
+        }
+      }
+    } catch (_) {}
+
+    // 2. Offline / Fallback: Intent-aware local knowledge base
     final localMatch = _findLocalMatch(clean, langType);
     if (localMatch != null) {
       return localMatch;
     }
-
-    // 2. Query Live Search / Generative Knowledge Engine
-    try {
-      final langParam = langType == QueryLanguage.bangla
-          ? 'bn'
-          : (langType == QueryLanguage.banglish ? 'banglish' : 'en');
-      final uri = Uri.parse('/ai_chat?lang=$langParam&q=${Uri.encodeComponent(query.trim())}');
-      final res = await http.get(uri).timeout(const Duration(seconds: 4));
-      if (res.statusCode == 200) {
-        final data = jsonDecode(utf8.decode(res.bodyBytes));
-        if (data['success'] == true && data['reply'] != null && data['reply'].toString().isNotEmpty) {
-          return data['reply'];
-        }
-      }
-    } catch (_) {}
 
     // 3. Contextual conversational fallback matching user's exact language
     switch (langType) {
@@ -91,6 +105,28 @@ class AiKnowledgeEngine {
   }
 
   static String? _findLocalMatch(String q, QueryLanguage langType) {
+    final isCultivationIntent = q.contains('cultivat') ||
+        q.contains('grow') ||
+        q.contains('plant') ||
+        q.contains('chas') ||
+        q.contains('chash') ||
+        q.contains('ropo') ||
+        q.contains('চাষ') ||
+        q.contains('রোপণ') ||
+        q.contains('লাগা');
+    final isDiseaseIntent = q.contains('blast') ||
+        q.contains('blight') ||
+        q.contains('disease') ||
+        q.contains('poka') ||
+        q.contains('rog') ||
+        q.contains('dhosa') ||
+        q.contains('osudh') ||
+        q.contains('রোগ') ||
+        q.contains('ব্লাস্ট') ||
+        q.contains('ধসা') ||
+        q.contains('পোকা') ||
+        q.contains('ওষুধ');
+
     if (langType == QueryLanguage.english) {
       if (q.contains('dragon') || q.contains('pitaya')) {
         return '🐉 **Dragon Fruit (Pitaya) Cultivation Guide in Bangladesh**:\n\n'
@@ -149,7 +185,16 @@ class AiKnowledgeEngine {
             '🌦️ **Spraying Advisory**: Weather-based spray safety guidance.\n\n'
             'What crop or agricultural question would you like help with today?';
       }
-      if (q.contains('blast') || q.contains('rice') || q.contains('paddy')) {
+      // Rice Cultivation vs Rice Blast
+      if ((q.contains('rice') || q.contains('paddy')) && isCultivationIntent && !isDiseaseIntent) {
+        return '🌾 **Rice (Paddy) Cultivation Guide in Bangladesh**:\n\n'
+            '• **Seasons & Varieties**: Aus (BRRI Dhan-48), Aman (BRRI Dhan-49, 87), Boro (BRRI Dhan-28, 29, 89).\n'
+            '• **Seedbed & Transplanting**: Soak seeds for 24h, incubate 48h, sow in raised seedbeds. Transplant 25–35 day old seedlings (20×20 cm spacing).\n'
+            '• **Fertilizer (per Bigha)**: Urea 35–40 kg (3 splits), TSP 15–18 kg, MoP 18–20 kg, Gypsum 10 kg, Zinc 1.5 kg.\n'
+            '• **Water Management**: Keep 2–5 cm standing water during vegetative & flowering stages; drain 10–15 days before harvest.\n'
+            '• **Harvesting**: Harvest when 80% of grains turn golden yellow.';
+      }
+      if (q.contains('blast') || ((q.contains('rice') || q.contains('paddy')) && isDiseaseIntent)) {
         return '🌾 **Rice Blast Disease Treatment (Magnaporthe oryzae)**:\n\n'
             '• **Symptoms**: Diamond/eye-shaped lesions on leaves; neck turns brown/black and rots.\n'
             '• **Chemical Remedy**: Spray **Nativo 75 WG** (0.6 g/L) or **Trooper 75 WP** (1.0 g/L) or **Amistar Top** (1 ml/L) in the late afternoon.\n'
@@ -209,7 +254,15 @@ class AiKnowledgeEngine {
             '• **Upjukto Mach**: Shing, Magur, Telapiya, Pabda, Koi.\n'
             '• **Koroniyo**: 24 ghonta oxygen supply (DO > 5 ppm), C:N ratio 12:1 rakha ebong floc 15-25 ml/L bojay rakha.';
       }
-      if (q.contains('blast') || q.contains('dhan') || q.contains('rice')) {
+      if ((q.contains('dhan') || q.contains('rice')) && isCultivationIntent && !isDiseaseIntent) {
+        return '🌾 **Dhan Chash Poddhoti (Bangladesh)**:\n\n'
+            '• **Moushum o Jat**: Boro (BRRI Dhan-28, 29, 89), Aman (BRRI Dhan-49, 87), Aus (BRRI Dhan-48).\n'
+            '• **Bijtola o Ropon**: Bij 24 ghonta bhijiye 48 ghonta jaag diye bijtolay felun. 25-35 din boyoshi chara 20x20 cm durotte ropon korun.\n'
+            '• **Sar Matra (1 Bigha)**: Urea 35-40 kg (3 kistite), TSP 15-18 kg, MoP 18-20 kg, Gypsum 10 kg, Zinc 1.5 kg.\n'
+            '• **Pani Bebosthapona**: Jomite 2-5 cm pani rakhun ebong dhan katar 10-15 din age pani shukiye felun.\n'
+            '• **Dhan Kata**: Shisher 80% dhan shonali rong hole kete felun.';
+      }
+      if (q.contains('blast') || ((q.contains('dhan') || q.contains('rice')) && isDiseaseIntent)) {
         return '🌾 **Dhaner Blast Rog Domon o Oushudh**:\n\n'
             '• **Lokkhon**: Patay chokher moto badami dag hoy ebong shisher gora poche jay.\n'
             '• **Oshudh o Matra**: **Nativo 75 WG** (0.6 g/liter) othoba **Trooper 75 WP** (1 g/liter) othoba **Amistar Top** (1 ml/liter) bikele spray korun.\n'
@@ -270,7 +323,15 @@ class AiKnowledgeEngine {
             '• **উপযুক্ত মাছ**: শিং, মাগুর, তেলাপিয়া, পাবদা, কৈ।\n'
             '• **করণীয়**: সার্বক্ষণিক বাতাস সরবরাহ (Oxygen > 5 ppm), সি:এন রেশিও ১২:১ রাখা এবং ফ্লকের ঘনত্ব ১৫-২৫ মিলি/লিটার বজায় রাখা।';
       }
-      if (q.contains('ব্লাস্ট') || q.contains('ধান') || q.contains('blast')) {
+      if (q.contains('ধান') && isCultivationIntent && !isDiseaseIntent) {
+        return '🌾 **ধান চাষ পদ্ধতি (বাংলাদেশ)**:\n\n'
+            '• **মৌসুম ও উন্নত জাত**: বোরো (ব্রি ধান-২৮, ২৯, ৮৯), আমন (ব্রি ধান-৪৯, ৮৭), আউশ (ব্রি ধান-৪৮)।\n'
+            '• **বীজতলা ও চারা রোপণ**: বীজ ২৪ ঘণ্টা ভিজিয়ে ৪৮ ঘণ্টা জাগ দিয়ে বীজতলায় বপন করুন। ২৫–৩৫ দিন বয়সী চারা ২০×২০ সেমি দূরত্বে রোপণ করুন।\n'
+            '• **সুষম সার (প্রতি বিঘা)**: ইউরিয়া ৩৫–৪০ কেজি (৩ কিস্তিতে), টিএসপি ১৫–১৮ কেজি, পটাশ ১৮–২০ কেজি, জিপসাম ১০ কেজি ও দস্তা ১.৫ কেজি।\n'
+            '• **সেচ ব্যবস্থাপনা**: চারা রোপণ থেকে দানা শক্ত হওয়া পর্যন্ত ২–৫ সেমি পানি রাখুন এবং কাটার ১০–১৫ দিন আগে পানি শুকিয়ে দিন।\n'
+            '• **ফসল সংগ্রহ**: শীষের ৮০% ধান সোনালি রঙের হলে কেটে ফেলুন।';
+      }
+      if (q.contains('ব্লাস্ট') || q.contains('blast') || (q.contains('ধান') && isDiseaseIntent)) {
         return '🌾 **ধানের ব্লাস্ট রোগ (Rice Blast) দমন**:\n\n'
             '• **লক্ষণ**: পাতায় চোখের আকৃতির বাদামী দাগ, শীষের গোড়া পচে যাওয়া।\n'
             '• **ওষুধ ও মাত্রা**: **ন্যাটিভো ৭৫ ডব্লিউজি** (০.৬ গ্রাম/লিটার) অথবা **ট্রুপার ৭৫ ডব্লিউপি** (১ গ্রাম/লিটার) বিকেলে স্প্রে করুন।\n'
