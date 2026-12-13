@@ -5,8 +5,8 @@ import urllib.parse
 import json
 import os
 
-PORT = 5000
-DIRECTORY = "build/web"
+PORT = int(os.environ.get("PORT", 5000))
+DIRECTORY = "build/web" if os.path.isdir("build/web") else "public"
 
 def lookup_live_knowledge(query, is_eng=True):
     try:
@@ -181,6 +181,9 @@ class KrishiHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(json.dumps(data).encode('utf-8'))
 
-with socketserver.TCPServer(("", PORT), KrishiHandler) as httpd:
+class ReusableThreadingTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
+    allow_reuse_address = True
+
+with ReusableThreadingTCPServer(("", PORT), KrishiHandler) as httpd:
     print(f"KrishiDoctor AI Server + Live Knowledge + bdapps APP_140050 running on port {PORT}")
     httpd.serve_forever()

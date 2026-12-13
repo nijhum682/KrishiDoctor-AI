@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="KrishiDoctor AI - Agricultural Crop Doctor and Smart Assistant">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="KrishiDoctor AI">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>কৃষি ডাক্তার এআই - KrishiDoctor AI</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- High-Quality Bangla & English Audio Voice Engine -->
+  <script>
+    window._audioQueue = [];
+    window._currentAudio = null;
+    window._isPlaying = false;
+
+    window.krishiSpeak = function(text, lang) {
+      window.krishiStopSpeech();
+
+      // Clean text from markdown formatting
+      var cleanText = text.replace(/[*#•_\n]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!cleanText) return;
+
+      var isEng = (lang === 'en') || /^[a-zA-Z0-9\s.,!?'"()-]+$/.test(cleanText.substring(0, 30));
+      var ttsLang = isEng ? 'en' : 'bn';
+
+      // Split into sentences for smooth streaming
+      var sentences = cleanText.match(/[^।?!.]+[।?!.]?/g) || [cleanText];
+      var chunks = [];
+      var currentChunk = '';
+
+      for (var i = 0; i < sentences.length; i++) {
+        if ((currentChunk + ' ' + sentences[i]).length > 100) {
+          if (currentChunk.trim()) chunks.push(currentChunk.trim());
+          currentChunk = sentences[i];
+        } else {
+          currentChunk += ' ' + sentences[i];
+        }
+      }
+      if (currentChunk.trim()) chunks.push(currentChunk.trim());
+
+      chunks = chunks.slice(0, 4);
+      window._audioQueue = chunks.map(function(chunk) {
+        return '/tts?lang=' + ttsLang + '&q=' + encodeURIComponent(chunk);
+      });
+
+      function playNext() {
+        if (window._audioQueue.length === 0) {
+          window._isPlaying = false;
+          window._currentAudio = null;
+          return;
+        }
+
+        window._isPlaying = true;
+        var nextUrl = window._audioQueue.shift();
+        var audio = new Audio(nextUrl);
+        window._currentAudio = audio;
+
+        audio.onended = function() {
+          playNext();
+        };
+
+        audio.play().catch(function(err) {
+          console.log("Audio play error:", err);
+        });
+      }
+
+      playNext();
+    };
+
+    window.krishiStopSpeech = function() {
+      window._audioQueue = [];
+      window._isPlaying = false;
+      if (window._currentAudio) {
+        window._currentAudio.pause();
+        window._currentAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  </script>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
