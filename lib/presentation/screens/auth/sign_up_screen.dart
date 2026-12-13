@@ -5,6 +5,7 @@ import '../../../data/models/user_profile_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../widgets/app_background.dart';
+import '../../widgets/language_selector_button.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -105,6 +106,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(isBn ? 'নতুন অ্যাকাউন্ট (সাইন আপ)' : 'Create Account (Sign Up)'),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: LanguageSelectorButton(),
+          ),
+        ],
       ),
       body: AppBackground(
         child: Center(
